@@ -14,3 +14,14 @@
       ansible.builtin.assert:
         that:
           - ansible_facts.services['monit.service'].state == 'running'
+
+    - name: Read the enketo check
+      ansible.builtin.slurp:
+        src: /etc/monit/conf.d/enketo
+      register: monit_enketo_check
+
+    - name: Assert the enketo check matches the systemd start script
+      ansible.builtin.assert:
+        that:
+          - "'check process enketo matching /home/enketo/exec-app.sh' in (monit_enketo_check.content | b64decode)"
+          - "'systemctl start enketo' in (monit_enketo_check.content | b64decode)"
