@@ -1,0 +1,26 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    monit_setup_mode: true
+    slack_monit_endpoint: "https://hooks.slack.invalid/services/test"
+    monit_scripts:
+      - monit
+      - system
+      - cron
+      - openssh-server
+      - rsyslog
+      - enketo
+    monit_enketo_home: "/home/enketo"
+    monit_enketo_service_name: "enketo"
+    monit_enketo_process_pattern: "{{ monit_enketo_home }}/exec-app.sh"
+  pre_tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+      changed_when: false
+  tasks:
+    - name: Run the role
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
