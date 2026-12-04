@@ -108,6 +108,15 @@ monit_postgresql_number_connections_threshold: 0.9 # Ratio of maximum number of 
 
 Make sure to also add `postgres` to the `monit_scripts` list.
 
+The `enketo` check matches a pm2-managed Enketo by default. For Enketo 7 run
+as the plain `enketo` systemd unit, match the unit's start script instead:
+
+```yaml
+monit_enketo_home: "/home/enketo"
+monit_enketo_service_name: "enketo"
+monit_enketo_process_pattern: "{{ monit_enketo_home }}/exec-app.sh"
+```
+
 Check [./defaults/main.yml](./defaults/main.yml) for default values for Ansible variables.
 
 Example Playbook

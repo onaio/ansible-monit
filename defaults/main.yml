@@ -30,6 +30,7 @@ monit_systemctl_path: "/bin/systemctl"
 
 # Enketo
 monit_enketo_service_name: "pm2-enketo"
+monit_enketo_process_pattern: "{{ monit_enketo_home }}/.pm2"
 monit_enketo_port: 8005
 
 # ssh
