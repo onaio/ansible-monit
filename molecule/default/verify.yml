@@ -48,7 +48,7 @@
       ansible.builtin.debug:
         var: monit_summary.stdout_lines
 
-    # The enketo app is not installed, so only its rendered config is checked
+    # Molecule does not install the enketo app, so check only its rendered config
     - name: Assert every check except enketo is healthy
       ansible.builtin.assert:
         that:

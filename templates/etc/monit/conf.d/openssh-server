@@ -1,5 +1,5 @@
- # From Ubuntu 22.10 sshd is socket-activated and may have no long-running
- # process or pidfile, so check the units and the port instead.
+ # From Ubuntu 22.10, ssh.socket starts sshd on demand. Then sshd can have no
+ # long-running process and no pidfile, so check the units and the port.
  check program sshd with path "{{ monit_systemctl_path }} is-active --quiet ssh.socket ssh.service"
    group system
    group sshd

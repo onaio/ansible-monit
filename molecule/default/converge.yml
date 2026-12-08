@@ -38,7 +38,7 @@
         - cron
         - rsyslog
 
-    # Ubuntu socket-activates sshd from 22.10, as on the upgraded hosts
+    # From Ubuntu 22.10, ssh.socket starts sshd on demand
     - name: Start sshd the way the release does
       ansible.builtin.systemd_service:
         name: "{{ 'ssh.socket' if ansible_facts['distribution_version'] is version('22.10', '>=') else 'ssh.service' }}"
