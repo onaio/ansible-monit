@@ -4,6 +4,7 @@
   become: true
   vars:
     monit_setup_mode: true
+    monit_check_interval: 10
     slack_monit_endpoint: "https://hooks.slack.invalid/services/test"
     monit_scripts:
       - monit
@@ -20,6 +21,29 @@
       ansible.builtin.apt:
         update_cache: true
       changed_when: false
+
+    - name: Install the services monit checks
+      ansible.builtin.apt:
+        name:
+          - cron
+          - openssh-server
+          - rsyslog
+
+    - name: Start the services monit checks
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - cron
+        - rsyslog
+
+    # Ubuntu socket-activates sshd from 22.10, as on the upgraded hosts
+    - name: Start sshd the way the release does
+      ansible.builtin.systemd_service:
+        name: "{{ 'ssh.socket' if ansible_facts['distribution_version'] is version('22.10', '>=') else 'ssh.service' }}"
+        state: started
+        enabled: true
   tasks:
     - name: Run the role
       ansible.builtin.include_role:
