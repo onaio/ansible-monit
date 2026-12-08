@@ -25,3 +25,54 @@
         that:
           - "'check process enketo matching /home/enketo/exec-app.sh' in (monit_enketo_check.content | b64decode)"
           - "'systemctl start enketo' in (monit_enketo_check.content | b64decode)"
+
+    - name: Wait for monit to finish its first checks
+      ansible.builtin.command: monit summary
+      register: monit_summary
+      changed_when: false
+      until: "'Initializing' not in monit_summary.stdout"
+      retries: 12
+      delay: 10
+
+    - name: Read the ssh unit states
+      ansible.builtin.command: systemctl status --no-pager ssh.socket ssh.service
+      register: monit_ssh_units
+      changed_when: false
+      failed_when: false
+
+    - name: Show the ssh unit states
+      ansible.builtin.debug:
+        var: monit_ssh_units.stdout_lines
+
+    - name: Show the monit summary
+      ansible.builtin.debug:
+        var: monit_summary.stdout_lines
+
+    # Molecule does not install the enketo app, so check only its rendered config
+    - name: Assert every check except enketo is healthy
+      ansible.builtin.assert:
+        that:
+          - monit_service_rows | length > 10
+          - monit_unhealthy | length == 0
+        fail_msg: "{{ monit_unhealthy }}"
+      vars:
+        monit_service_rows: >-
+          {{ monit_summary.stdout_lines
+             | select('match', '^ [^ ]+  +')
+             | reject('match', '^ (Service Name|enketo) ')
+             | list }}
+        monit_unhealthy: >-
+          {{ monit_service_rows
+             | reject('match', '^ [^ ]+ +(OK|Status ok)( |$)')
+             | list }}
+
+    - name: Assert the rsyslog, sshd and cron checks are healthy
+      ansible.builtin.assert:
+        that:
+          - monit_summary.stdout is search('(?m)^ ' ~ item ~ ' +(OK|Status ok)( |$)')
+      loop:
+        - rsyslogd
+        - crond
+        - sshd
+        - sshd_port
+        - sshd_rc

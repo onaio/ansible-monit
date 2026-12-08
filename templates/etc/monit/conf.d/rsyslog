@@ -1,4 +1,5 @@
- check process rsyslogd with pidfile /var/run/rsyslogd.pid
+ # rsyslogd runs with -iNONE on Ubuntu, so it writes no pidfile
+ check process rsyslogd matching "^/usr/sbin/rsyslogd( |$)"
    group system
    group rsyslogd
    start program = "{{ monit_systemctl_path }} start rsyslog"

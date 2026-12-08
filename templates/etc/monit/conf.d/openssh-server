@@ -1,9 +1,11 @@
- check process sshd with pidfile /var/run/sshd.pid
+ # From Ubuntu 22.10, ssh.socket starts sshd on demand. Then sshd can have no
+ # long-running process and no pidfile, so check the units and the port.
+ check program sshd with path "{{ monit_systemctl_path }} is-active --quiet ssh.socket ssh.service"
    group system
    group sshd
-   start program = "/etc/init.d/ssh start"
-   stop  program = "/etc/init.d/ssh stop"
-   if failed host localhost port 22 with proto ssh then restart
+   start program = "/bin/sh -c '{{ monit_systemctl_path }} is-enabled --quiet ssh.socket && {{ monit_systemctl_path }} restart ssh.socket || {{ monit_systemctl_path }} restart ssh.service'"
+   stop  program = "{{ monit_systemctl_path }} stop ssh.service"
+   if status != 0 then restart
    if 5 restarts with 5 cycles then timeout
    depend on sshd_bin
    depend on sftp_bin
@@ -11,6 +13,10 @@
 {% for curHostKey in monit_ssh_host_keys %}
    depend on {{ curHostKey.name }}
 {% endfor %}
+
+ check host sshd_port with address localhost
+   group sshd
+   if failed port 22 protocol ssh for 2 cycles then exec {{ monit_exec_script_dir }}/{{ monit_default_exec_script }}
 
  check file sshd_bin with path /usr/sbin/sshd
    group sshd
@@ -29,7 +35,6 @@
  check file sshd_rc with path /etc/ssh/sshd_config
    group sshd
    if changed checksum      then alert
-   if failed permission 600 then unmonitor
-   if failed uid root       then unmonitor
-   if failed gid root       then unmonitor
-
+   if failed permission 644 then alert
+   if failed uid root       then alert
+   if failed gid root       then alert

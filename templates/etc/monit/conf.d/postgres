@@ -1,7 +1,7 @@
 check process postgresql with pidfile /var/lib/postgresql/{{ monit_postgresql_version }}/main/postmaster.pid
     group database
-    start program = "/etc/init.d/postgresql start"
-    stop  program = "/etc/init.d/postgresql stop"
+    start program = "{{ monit_systemctl_path }} start postgresql@{{ monit_postgresql_version }}-main"
+    stop  program = "{{ monit_systemctl_path }} stop postgresql@{{ monit_postgresql_version }}-main"
 {% for address in monit_postgresql_listen_addresses %}
 if failed host {{ address }} port 5432 protocol pgsql then restart
 if failed host {{ address }} port 5432 protocol pgsql then exec {{ monit_exec_script_dir }}/{{ monit_default_exec_script }}
