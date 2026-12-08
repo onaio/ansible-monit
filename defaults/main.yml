@@ -20,8 +20,9 @@ monit_nginx_service_stop_script: "{{ monit_nginx_init_bin }} stop nginx"
 monit_nginx_service_start_script: "{{ monit_nginx_init_bin }} start nginx"
 monit_nginx_bin_path: "/usr/sbin/nginx"
 
-# redis; the Ubuntu package defaults. Redis built by DavidWittman.redis uses
-# service redis_<port> and pidfile /var/run/redis/<port>.pid
+# redis. The defaults match the Ubuntu redis-server package. For Redis built
+# by DavidWittman.redis, set the service to redis_<port> and the pidfile to
+# /var/run/redis/<port>.pid.
 monit_redis_service_name: "redis-server"
 monit_redis_pid_file: "/run/redis/redis-server.pid"
 monit_redis_host: "127.0.0.1"
