@@ -13,6 +13,17 @@
       - openssh-server
       - rsyslog
       - enketo
+      - redis
+    monit_systemd_services:
+      - name: web-pattern
+        unit: monit-test-web
+        pattern: "^/usr/bin/python3 -m http.server 8080 "
+        port: 8080
+        protocol: http
+      - name: web-pidfile
+        unit: monit-test-web-pid
+        pidfile: /run/monit-test-web-pid.pid
+        port: 8081
     monit_enketo_home: "/home/enketo"
     monit_enketo_service_name: "enketo"
     monit_enketo_process_pattern: "{{ monit_enketo_home }}/exec-app.sh"
@@ -27,6 +38,7 @@
         name:
           - cron
           - openssh-server
+          - redis-server
           - rsyslog
 
     - name: Start the services monit checks
@@ -36,6 +48,7 @@
         enabled: true
       loop:
         - cron
+        - redis-server
         - rsyslog
 
     # From Ubuntu 22.10, ssh.socket starts sshd on demand
@@ -44,6 +57,31 @@
         name: "{{ 'ssh.socket' if ansible_facts['distribution_version'] is version('22.10', '>=') else 'ssh.service' }}"
         state: started
         enabled: true
+
+    - name: Add dummy systemd services for the generic check
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/{{ item.unit }}.service"
+        mode: "0644"
+        content: |
+          [Service]
+          ExecStart=/usr/bin/python3 -m http.server {{ item.port }} --bind 127.0.0.1
+          {{ item.extra }}
+      loop:
+        - unit: monit-test-web
+          port: 8080
+          extra: ""
+        - unit: monit-test-web-pid
+          port: 8081
+          extra: "PIDFile=/run/monit-test-web-pid.pid\nExecStartPost=/bin/sh -c 'echo $MAINPID > /run/monit-test-web-pid.pid'"
+
+    - name: Start the dummy systemd services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: started
+        daemon_reload: true
+      loop:
+        - monit-test-web
+        - monit-test-web-pid
   tasks:
     - name: Run the role
       ansible.builtin.include_role:

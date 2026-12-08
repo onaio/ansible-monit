@@ -30,3 +30,27 @@
   notify:
     - Restart monit
     - Enable monit plugins
+
+- name: Check each systemd service has a pidfile or a pattern
+  ansible.builtin.assert:
+    that:
+      - monit_systemd_service.name is defined
+      - monit_systemd_service.unit is defined
+      - (monit_systemd_service.pidfile is defined) != (monit_systemd_service.pattern is defined)
+    fail_msg: "{{ monit_systemd_service }} needs name, unit and exactly one of pidfile or pattern"
+    quiet: true
+  loop: "{{ monit_systemd_services }}"
+  loop_control:
+    loop_var: monit_systemd_service
+
+- name: Copy monit systemd service config files
+  ansible.builtin.template:
+    src: "templates/etc/monit/conf.d/systemd-service"
+    dest: "{{ monit_includes }}/systemd-service-{{ monit_systemd_service.name }}"
+    mode: "0644"
+  loop: "{{ monit_systemd_services }}"
+  loop_control:
+    loop_var: monit_systemd_service
+  notify:
+    - Restart monit
+    - Enable monit plugins

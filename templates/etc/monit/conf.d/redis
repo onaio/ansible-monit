@@ -1,6 +1,7 @@
- check process memcache with pidfile /var/run/redis/default.pid
+ check process redis with pidfile {{ monit_redis_pid_file }}
    group cache
    group redis
-   start program = "service redis-server start"
-   stop program  = "service redis-server stop"
-   if failed host 127.0.0.1:6379 and protocol redis then restart
+   start program = "{{ monit_systemctl_path }} start {{ monit_redis_service_name }}"
+   stop  program = "{{ monit_systemctl_path }} stop {{ monit_redis_service_name }}"
+   if failed host {{ monit_redis_host }} port {{ monit_redis_port }} protocol redis for 2 cycles then restart
+   if 5 restarts within 5 cycles then timeout

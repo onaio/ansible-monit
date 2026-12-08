@@ -20,6 +20,23 @@ monit_nginx_service_stop_script: "{{ monit_nginx_init_bin }} stop nginx"
 monit_nginx_service_start_script: "{{ monit_nginx_init_bin }} start nginx"
 monit_nginx_bin_path: "/usr/sbin/nginx"
 
+# redis; the Ubuntu package defaults. Redis built by DavidWittman.redis uses
+# service redis_<port> and pidfile /var/run/redis/<port>.pid
+monit_redis_service_name: "redis-server"
+monit_redis_pid_file: "/run/redis/redis-server.pid"
+monit_redis_host: "127.0.0.1"
+monit_redis_port: 6379
+
+# Apps run by systemd, each rendered to conf.d/systemd-service-<name>:
+#   - name: thumbor          # monit check name
+#     unit: thumbor          # systemd unit started and stopped by monit
+#     pidfile: /run/x.pid    # or pattern: a regex matched against the command line
+#     port: 8888             # optional
+#     protocol: http         # optional; a plain TCP check without it
+#     host: localhost        # optional
+#     group: thumbor         # optional
+monit_systemd_services: []
+
 # slack
 monit_slack_channel: "#devops-logs"
 monit_slack_username: "Monit"

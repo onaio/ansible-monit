@@ -1,0 +1,10 @@
+{% set svc = monit_systemd_service %}
+ check process {{ svc.name }} {% if svc.pidfile is defined %}with pidfile {{ svc.pidfile }}{% else %}matching "{{ svc.pattern }}"{% endif %}
+
+   group {{ svc.group | default('systemd') }}
+   start program = "{{ monit_systemctl_path }} start {{ svc.unit }}"
+   stop  program = "{{ monit_systemctl_path }} stop {{ svc.unit }}"
+{% if svc.port is defined %}
+   if failed host {{ svc.host | default('localhost') }} port {{ svc.port }} {% if svc.protocol is defined %}protocol {{ svc.protocol }}{% else %}type tcp{% endif %} for 3 cycles then restart
+{% endif %}
+   if 5 restarts within 5 cycles then timeout
