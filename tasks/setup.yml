@@ -59,6 +59,44 @@
   notify:
     - Restart monit
 
+# Monit runs the checks' own commands, such as runuser, and reads pidfiles under /home.
+- name: Lift the systemd sandbox from the monit service
+  when: monit_lift_systemd_sandbox | bool
+  block:
+    - name: Create the monit service drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/monit.service.d
+        state: directory
+        mode: "0755"
+        owner: root
+        group: root
+
+    - name: Copy the monit service drop-in
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/monit.service.d/unsandbox.conf
+        mode: "0644"
+        owner: root
+        group: root
+        content: |
+          [Service]
+          ProtectHome=no
+          ProtectSystem=no
+          NoNewPrivileges=no
+          CapabilityBoundingSet=~
+      notify:
+        - Reload systemd for monit
+        - Restart monit
+
+    # An interrupted run can copy the drop-in but skip its handlers.
+    - name: Check whether systemd still runs an older monit unit
+      ansible.builtin.systemd_service:
+        name: monit
+      register: monit_unit
+      changed_when: monit_unit.status.NeedDaemonReload | default('no') == "yes"
+      notify:
+        - Reload systemd for monit
+        - Restart monit
+
 - name: Enable the Monit service
   ansible.builtin.service:
     name: monit

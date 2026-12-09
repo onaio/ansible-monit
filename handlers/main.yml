@@ -1,4 +1,9 @@
 ---
+# Listed first: handlers run in the order they are defined, so systemd reloads before monit restarts.
+- name: Reload systemd for monit
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
 - name: Restart monit
   ansible.builtin.service:
     name: monit

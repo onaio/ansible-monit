@@ -76,3 +76,6 @@
         - sshd
         - sshd_port
         - sshd_rc
+        - redis
+        - web-pattern
+        - web-pidfile
