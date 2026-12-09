@@ -87,6 +87,15 @@
         - Reload systemd for monit
         - Restart monit
 
+    # An interrupted run can copy the drop-in but skip its handlers.
+    - name: Check whether systemd still runs an older monit unit
+      ansible.builtin.command: systemctl show monit --property NeedDaemonReload --value
+      register: monit_need_daemon_reload
+      changed_when: monit_need_daemon_reload.stdout == "yes"
+      notify:
+        - Reload systemd for monit
+        - Restart monit
+
 - name: Enable the Monit service
   ansible.builtin.service:
     name: monit
