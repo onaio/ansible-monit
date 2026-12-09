@@ -20,6 +20,9 @@ monit_nginx_service_stop_script: "{{ monit_nginx_init_bin }} stop nginx"
 monit_nginx_service_start_script: "{{ monit_nginx_init_bin }} start nginx"
 monit_nginx_bin_path: "/usr/sbin/nginx"
 
+# Set to "600" on hosts that keep sshd_config readable by root only.
+monit_sshd_config_mode: "644"
+
 # redis. The defaults match the Ubuntu redis-server package. For Redis built
 # by DavidWittman.redis, set the service to redis_<port> and the pidfile to
 # /var/run/redis/<port>.pid.
